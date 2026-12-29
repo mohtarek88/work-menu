@@ -1,5 +1,5 @@
 /* منيو مطعم الشغل — الشبكة أولًا، والكاش للعمل أوفلاين */
-var CACHE = "work-menu-v2";
+var CACHE = "work-menu-v3";
 var SHELL = [
   "./",
   "./index.html",
@@ -38,7 +38,7 @@ self.addEventListener("fetch", function (event) {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    fetch(req)
+    fetch(req, { cache: "no-store" })
       .then(function (res) {
         if (res && res.status === 200 && res.type === "basic") {
           var copy = res.clone();
