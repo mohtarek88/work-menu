@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>منيو مطعم الشغل</title>
 <meta name="theme-color" content="#1e3a8a">
-<meta name="description" content="منيو مطعم الشغل الشهري: غدا وعشا النهاردة، وغدا بكرة.">
+<meta name="description" content="منيو مطعم الشغل الشهري: الغداء والعشاء النهاردة، والغداء بكرة.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -42,7 +42,10 @@ header .sub{font-size:12.5px;color:#64748b;line-height:1.5}
 .tag.dinner{background:#e0e7ff;color:#3730a3;border:1px solid #c7d2fe}
 .mealhead .hint{font-size:11.5px;color:#94a3b8}
 .mealhead .shift{font-size:11px;color:#475569;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:999px;padding:1px 8px;white-space:nowrap}
-.row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed #eef2f7}
+.oneline{font-size:14px;line-height:2.05;color:#0f172a;margin:2px 0 8px;overflow-wrap:break-word}
+.oneline .k{font-size:11.5px;color:#64748b}
+.oneline .v{font-size:14px;font-weight:600}
+.oneline .sep{color:#cbd5e1;margin:0 2px}
 .row:last-child{border-bottom:0}
 .lbl{flex:0 0 auto;min-width:70px;text-align:right;font-size:12.5px;color:#64748b;padding-top:2px}
 .val{flex:1 1 auto;text-align:right;font-size:14.5px;line-height:1.55;color:#0f172a;font-weight:600}
@@ -67,7 +70,7 @@ header .sub{font-size:12.5px;color:#64748b;line-height:1.5}
 <div class="wrap">
   <header>
     <h1>منيو مطعم الشغل</h1>
-    <div class="sub" id="sub">الوجبة الساخنة (غدا) والوجبة الجافة (عشا)</div>
+    <div class="sub" id="sub">الوجبة الساخنة (الغداء) والوجبة الجافة (العشاء)</div>
   </header>
 
   <div class="installbar" id="installbar" hidden>
@@ -127,63 +130,71 @@ header .sub{font-size:12.5px;color:#64748b;line-height:1.5}
     return e;
   }
 
-  function row(label, value) {
-    var r = el("div", "row");
-    r.appendChild(el("div", "lbl", label));
-    r.appendChild(el("div", "val", value));
-    return r;
+  function kv(label, value) {
+    var s = el("span", "kv");
+    s.appendChild(el("span", "k", label + "\u00A0"));
+    s.appendChild(el("span", "v", value));
+    return s;
+  }
+
+  function plain(value) { return el("span", "v", value); }
+
+  function line(pieces) {
+    var p = el("div", "oneline");
+    for (var i = 0; i < pieces.length; i++) {
+      p.appendChild(pieces[i]);
+      if (i < pieces.length - 1) p.appendChild(el("span", "sep", " · "));
+    }
+    return p;
   }
 
   function lunchBlock(day, hint) {
     var wrap = el("div", "meal");
     var head = el("div", "mealhead");
-    head.appendChild(el("span", "tag lunch", "غدا"));
+    head.appendChild(el("span", "tag lunch", "الغداء"));
     head.appendChild(el("span", "hint", hint || "الوجبة الساخنة"));
     if (day && day.lunch && day.lunch.shift) head.appendChild(el("span", "shift", "وردية " + day.lunch.shift));
     wrap.appendChild(head);
 
     var l = day && day.lunch;
     if (!l) {
-      wrap.appendChild(el("div", "empty", "مفيش منيو مسجل للغدا في اليوم ده."));
+      wrap.appendChild(el("div", "empty", "مفيش منيو مسجل للغداء في اليوم ده."));
       return wrap;
     }
     if (l.note) wrap.appendChild(el("div", "note", l.note));
+    var pieces = [];
     for (var i = 0; i < LUNCH_FIELDS.length; i++) {
       var k = LUNCH_FIELDS[i][0], label = LUNCH_FIELDS[i][1];
-      if (l[k]) wrap.appendChild(row(label, l[k]));
+      if (l[k]) pieces.push(kv(label, l[k]));
     }
+    if (pieces.length) wrap.appendChild(line(pieces));
     return wrap;
   }
 
   function dinnerBlock(day) {
     var wrap = el("div", "meal");
     var head = el("div", "mealhead");
-    head.appendChild(el("span", "tag dinner", "عشا"));
+    head.appendChild(el("span", "tag dinner", "العشاء"));
     head.appendChild(el("span", "hint", "الوجبة الجافة"));
     wrap.appendChild(head);
 
     var d = day && day.dinner;
     if (!d) {
-      wrap.appendChild(el("div", "empty", "مفيش منيو مسجل للعشا في اليوم ده."));
+      wrap.appendChild(el("div", "empty", "مفيش منيو مسجل للعشاء في اليوم ده."));
       return wrap;
     }
     if (d.note) wrap.appendChild(el("div", "note", d.note));
+    var pieces = [];
     var items = d.items || [];
-    if (items.length) {
-      var ul = el("ul", "items");
-      for (var i = 0; i < items.length; i++) {
-        var v = items[i];
-        if (!v || v === "—" || v === "-" || v === "---" || v === "----") {
-          ul.appendChild(el("li", "dash", "—"));
-        } else {
-          ul.appendChild(el("li", null, v));
-        }
-      }
-      wrap.appendChild(ul);
+    for (var i = 0; i < items.length; i++) {
+      var v = items[i];
+      if (!v || v === "—" || v === "-" || v === "---" || v === "----") continue;
+      pieces.push(plain(v));
     }
-    if (d.appetizers) wrap.appendChild(row("مقبلات", d.appetizers));
-    if (d.dessert) wrap.appendChild(row("حلو", d.dessert));
-    if (d.bread) wrap.appendChild(row("خبز", d.bread));
+    if (d.appetizers) pieces.push(kv("مقبلات", d.appetizers));
+    if (d.dessert) pieces.push(kv("حلو", d.dessert));
+    if (d.bread) pieces.push(kv("خبز", d.bread));
+    if (pieces.length) wrap.appendChild(line(pieces));
     return wrap;
   }
 
@@ -217,7 +228,7 @@ header .sub{font-size:12.5px;color:#64748b;line-height:1.5}
     }
     if (day.dinner && day.dinner.items && day.dinner.items.length) {
       var first = day.dinner.items[0];
-      if (first) parts.push("عشا: " + first);
+      if (first) parts.push("عشاء: " + first);
     }
     return parts.join(" · ") || "—";
   }
