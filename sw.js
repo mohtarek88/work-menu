@@ -1,5 +1,5 @@
 /* منيو المطعم — الشبكة أولًا، والكاش للعمل أوفلاين */
-var CACHE = "work-menu-v6";
+var CACHE = "work-menu-v7";
 var SHELL = [
   "./",
   "./index.html",
