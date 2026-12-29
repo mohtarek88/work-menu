@@ -1,5 +1,5 @@
-/* منيو مطعم الشغل — offline shell, data always fresh */
-var CACHE = "work-menu-v1";
+/* منيو مطعم الشغل — الشبكة أولًا، والكاش للعمل أوفلاين */
+var CACHE = "work-menu-v2";
 var SHELL = [
   "./",
   "./index.html",
@@ -22,8 +22,8 @@ self.addEventListener("activate", function (event) {
   event.waitUntil(
     caches.keys()
       .then(function (keys) {
-        return Promise.all(keys.map(function (key) {
-          return key === CACHE ? null : caches.delete(key);
+        return Promise.all(keys.map(function (k) {
+          if (k !== CACHE) return caches.delete(k);
         }));
       })
       .then(function () { return self.clients.claim(); })
@@ -31,38 +31,25 @@ self.addEventListener("activate", function (event) {
 });
 
 self.addEventListener("fetch", function (event) {
-  var request = event.request;
-  if (request.method !== "GET") return;
-
-  var url = new URL(request.url);
+  var req = event.request;
+  if (req.method !== "GET") return;
+  var url;
+  try { url = new URL(req.url); } catch (e) { return; }
   if (url.origin !== self.location.origin) return;
 
-  // Monthly menu files: network first so a new month shows up right away,
-  // cache only as an offline fallback.
-  if (url.pathname.indexOf("/data/") !== -1) {
-    event.respondWith(
-      fetch(request).then(function (response) {
-        var copy = response.clone();
-        caches.open(CACHE).then(function (cache) { cache.put(request, copy); }).catch(function () {});
-        return response;
-      }).catch(function () {
-        return caches.match(request, { ignoreSearch: true });
-      })
-    );
-    return;
-  }
-
   event.respondWith(
-    caches.match(request, { ignoreSearch: true }).then(function (hit) {
-      if (hit) return hit;
-      return fetch(request).then(function (response) {
-        var copy = response.clone();
-        caches.open(CACHE).then(function (cache) { cache.put(request, copy); }).catch(function () {});
-        return response;
-      }).catch(function () {
-        if (request.mode === "navigate") return caches.match("./index.html");
-        return new Response("", { status: 504, statusText: "offline" });
-      });
-    })
+    fetch(req)
+      .then(function (res) {
+        if (res && res.status === 200 && res.type === "basic") {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
+        }
+        return res;
+      })
+      .catch(function () {
+        return caches.match(req, { ignoreSearch: true }).then(function (hit) {
+          return hit || caches.match("./index.html", { ignoreSearch: true });
+        });
+      })
   );
 });
