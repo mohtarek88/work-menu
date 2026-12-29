@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>منيو مطعم الشغل</title>
+<meta name="theme-color" content="#1e3a8a">
+<meta name="description" content="منيو مطعم الشغل الشهري: غدا وعشا النهاردة، وغدا بكرة.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="المنيو">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Geeza Pro",system-ui,-apple-system,Arial,sans-serif;
+  background:#eef1f5;color:#111827;-webkit-text-size-adjust:100%;
+}
+.wrap{max-width:560px;margin:0 auto;padding:14px 12px 44px}
+header{padding:2px 4px 10px}
+header h1{font-size:17px;margin:0 0 4px;font-weight:700;color:#0f172a;letter-spacing:.1px}
+header .sub{font-size:12.5px;color:#64748b;line-height:1.5}
+.installbar{margin:0 4px 12px}
+.install{display:block;width:100%;padding:11px 12px;border-radius:12px;border:1.5px solid #1e3a8a;background:#fff;color:#1e3a8a;font-family:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
+.install:active{background:#eff6ff}
+.banner{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#fef3c7;border:1px solid #fcd34d;color:#92400e;font-size:13px;line-height:1.6}
+.banner b{font-weight:700}
+.card{background:#fff;border-radius:16px;padding:12px 14px 6px;margin:0 0 14px;box-shadow:0 1px 3px rgba(15,23,42,.08),0 1px 2px rgba(15,23,42,.05)}
+.card>.dayhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:2px 0 8px;border-bottom:1px solid #eef2f7}
+.dayhead .who{font-size:15px;font-weight:700;color:#0f172a}
+.phbadge{margin-right:8px;font-size:10.5px;font-weight:700;color:#92400e;background:#fef3c7;border:1px solid #fcd34d;border-radius:999px;padding:1px 7px;white-space:nowrap}
+.dayhead .when{font-size:12.5px;color:#64748b}
+.meal{padding:10px 0 6px}
+.meal+.meal{border-top:1px dashed #e8ecf1}
+.mealhead{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+.tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
+.tag.lunch{background:#fef3c7;color:#92400e;border:1px solid #fde68a}
+.tag.dinner{background:#e0e7ff;color:#3730a3;border:1px solid #c7d2fe}
+.mealhead .hint{font-size:11.5px;color:#94a3b8}
+.row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed #eef2f7}
+.row:last-child{border-bottom:0}
+.lbl{flex:0 0 auto;min-width:70px;text-align:right;font-size:12.5px;color:#64748b;padding-top:2px}
+.val{flex:1 1 auto;text-align:right;font-size:14.5px;line-height:1.55;color:#0f172a;font-weight:600}
+.note{background:#fffbeb;border:1px solid #fde68a;border-radius:11px;padding:9px 11px;margin:2px 0 8px;font-size:14px;line-height:1.6;color:#78350f;font-weight:600}
+.items{margin:0;padding:0 18px 0 0;list-style:disc}
+.items li{font-size:14px;line-height:1.75;color:#0f172a;font-weight:600}
+.items li.dash{color:#94a3b8;font-weight:400;list-style:none;margin-right:-18px}
+.empty{font-size:13px;line-height:1.7;color:#94a3b8;padding:6px 0 10px}
+.monthcard summary{cursor:pointer;font-size:14px;font-weight:700;color:#1e3a8a;padding:6px 0 10px;list-style:none}
+.monthcard summary::-webkit-details-marker{display:none}
+.monthcard summary::after{content:" +";color:#94a3b8;font-weight:400}
+.monthcard[open] summary::after{content:" –"}
+.mday{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed #eef2f7;font-size:13px;line-height:1.6}
+.mday:last-child{border-bottom:0}
+.mday .d{flex:0 0 88px;color:#64748b;font-weight:600}
+.mday .m{flex:1 1 auto;color:#0f172a}
+.mday.today{background:#eff6ff;border-radius:10px;padding-right:8px;padding-left:8px}
+.foot{margin:6px 4px 0;font-size:11.5px;line-height:1.7;color:#94a3b8;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>منيو مطعم الشغل</h1>
+    <div class="sub" id="sub">الوجبة الساخنة (غدا) والوجبة الجافة (عشا)</div>
+  </header>
+
+  <div class="installbar" id="installbar" hidden>
+    <button class="install" id="installbtn" type="button">تثبيت على الموبايل</button>
+  </div>
+
+  <div class="banner" id="banner" hidden></div>
+
+  <div id="todayCard" class="card"></div>
+  <div id="tomorrowCard" class="card"></div>
+
+  <details class="card monthcard" id="monthCard">
+    <summary id="monthSummary">المنيو الكامل للشهر</summary>
+    <div id="monthList"></div>
+  </details>
+
+  <div class="foot" id="foot">لو في حاجة غلط في المنيو قوللي وأنا أصلحها.</div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var AR = new Intl.DateTimeFormat("ar-EG", { weekday: "long", day: "numeric", month: "long" });
+  var AR_SHORT = new Intl.DateTimeFormat("ar-EG", { weekday: "long", day: "numeric", month: "numeric" });
+  var MONTH_LABEL = new Intl.DateTimeFormat("ar-EG", { month: "long", year: "numeric" });
+
+  var cache = {};
+
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function ymOf(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1); }
+  function keyOf(d) { return ymOf(d) + "-" + pad(d.getDate()); }
+  function addDays(d, n) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; }
+
+  function getMonth(ym) {
+    if (cache[ym]) return cache[ym];
+    cache[ym] = fetch("data/" + ym + ".json", { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+    return cache[ym];
+  }
+
+  var LUNCH_FIELDS = [
+    ["starchySide", "النشوية"],
+    ["vegetables", "الخضر"],
+    ["starches", "النشويات"],
+    ["protein", "البروتين"],
+    ["appetizers", "المقبلات"],
+    ["dessert", "الحلو"],
+    ["bread", "خبز"]
+  ];
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
+
+  function row(label, value) {
+    var r = el("div", "row");
+    r.appendChild(el("div", "lbl", label));
+    r.appendChild(el("div", "val", value));
+    return r;
+  }
+
+  function lunchBlock(day, hint) {
+    var wrap = el("div", "meal");
+    var head = el("div", "mealhead");
+    head.appendChild(el("span", "tag lunch", "غدا"));
+    head.appendChild(el("span", "hint", hint || "الوجبة الساخنة"));
+    wrap.appendChild(head);
+
+    var l = day && day.lunch;
+    if (!l) {
+      wrap.appendChild(el("div", "empty", "مفيش منيو مسجل للغدا في اليوم ده."));
+      return wrap;
+    }
+    if (l.note) wrap.appendChild(el("div", "note", l.note));
+    for (var i = 0; i < LUNCH_FIELDS.length; i++) {
+      var k = LUNCH_FIELDS[i][0], label = LUNCH_FIELDS[i][1];
+      if (l[k]) wrap.appendChild(row(label, l[k]));
+    }
+    return wrap;
+  }
+
+  function dinnerBlock(day) {
+    var wrap = el("div", "meal");
+    var head = el("div", "mealhead");
+    head.appendChild(el("span", "tag dinner", "عشا"));
+    head.appendChild(el("span", "hint", "الوجبة الجافة"));
+    wrap.appendChild(head);
+
+    var d = day && day.dinner;
+    if (!d) {
+      wrap.appendChild(el("div", "empty", "مفيش منيو مسجل للعشا في اليوم ده."));
+      return wrap;
+    }
+    if (d.note) wrap.appendChild(el("div", "note", d.note));
+    var items = d.items || [];
+    if (items.length) {
+      var ul = el("ul", "items");
+      for (var i = 0; i < items.length; i++) {
+        var v = items[i];
+        if (!v || v === "—" || v === "-" || v === "---" || v === "----") {
+          ul.appendChild(el("li", "dash", "—"));
+        } else {
+          ul.appendChild(el("li", null, v));
+        }
+      }
+      wrap.appendChild(ul);
+    }
+    if (d.bread) wrap.appendChild(row("خبز", d.bread));
+    return wrap;
+  }
+
+  function dayCard(date, title, day, opts) {
+    var card = el("div", "card");
+    var head = el("div", "dayhead");
+    var who = el("div", "who", title);
+    if (opts && opts.placeholder) who.appendChild(el("span", "phbadge", "بيانات تجريبية"));
+    head.appendChild(who);
+    head.appendChild(el("div", "when", AR.format(date)));
+    card.appendChild(head);
+
+    if (opts && opts.missingMonth) {
+      card.appendChild(el("div", "empty", "منيو شهر " + MONTH_LABEL.format(date) + " لسه مش موجود. اطلب مني أضيفه وأنا أحمّله."));
+      return card;
+    }
+    if (!day) {
+      card.appendChild(el("div", "empty", "مفيش منيو مسجل لليوم ده."));
+    }
+    card.appendChild(lunchBlock(day, opts && opts.lunchHint));
+    if (!opts || !opts.lunchOnly) card.appendChild(dinnerBlock(day));
+    return card;
+  }
+
+  function summaryFor(day) {
+    if (!day) return "—";
+    var parts = [];
+    if (day.lunch) {
+      if (day.lunch.protein) parts.push(day.lunch.protein);
+      else if (day.lunch.note) parts.push(day.lunch.note);
+    }
+    if (day.dinner && day.dinner.items && day.dinner.items.length) {
+      var first = day.dinner.items[0];
+      if (first) parts.push("عشا: " + first);
+    }
+    return parts.join(" · ") || "—";
+  }
+
+  function renderMonth(month, todayKey) {
+    var list = document.getElementById("monthList");
+    var summary = document.getElementById("monthSummary");
+    list.textContent = "";
+    if (!month || !month.days) {
+      summary.textContent = "المنيو الكامل للشهر";
+      list.appendChild(el("div", "empty", "مفيش بيانات للشهر ده."));
+      return;
+    }
+    var keys = Object.keys(month.days).sort();
+    summary.textContent = "المنيو الكامل — " + (month.label || MONTH_LABEL.format(new Date(keys[0] + "T12:00:00")));
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      var d = new Date(k + "T12:00:00");
+      var r = el("div", "mday" + (k === todayKey ? " today" : ""));
+      r.appendChild(el("div", "d", AR_SHORT.format(d)));
+      r.appendChild(el("div", "m", summaryFor(month.days[k])));
+      list.appendChild(r);
+    }
+  }
+
+  function banner(month, date) {
+    var b = document.getElementById("banner");
+    if (month && month.placeholder) {
+      b.hidden = false;
+      b.innerHTML = "";
+      b.appendChild(el("b", null, "بيانات تجريبية: "));
+      b.appendChild(document.createTextNode(
+        "منيو شهر " + MONTH_LABEL.format(date) + " لسه مش متحمّل من الصور، اللي ظاهر تحت أمثلة بس مش منيو حقيقي."
+      ));
+    } else {
+      b.hidden = true;
+    }
+  }
+
+  function render() {
+    var today = new Date();
+    // اختياري: ?d=2027-01-01 لمعاينة يوم معيّن (للتجربة والمراجعة بس)
+    try {
+      var mo = /[?&]d=(\d{4})-(\d{2})-(\d{2})/.exec(location.search);
+      if (mo) today = new Date(+mo[1], +mo[2] - 1, +mo[3], 12, 0, 0);
+    } catch (e) {}
+    var tomorrow = addDays(today, 1);
+    var tKey = keyOf(today);
+    var tmKey = keyOf(tomorrow);
+
+    getMonth(ymOf(today)).then(function (mToday) {
+      var next = ymOf(tomorrow) === ymOf(today) ? Promise.resolve(null) : getMonth(ymOf(tomorrow));
+      next.then(function (mNext) {
+        var todayHost = document.getElementById("todayCard");
+        var tomorrowHost = document.getElementById("tomorrowCard");
+        todayHost.textContent = "";
+        tomorrowHost.textContent = "";
+
+        var dayToday = mToday && mToday.days ? mToday.days[tKey] : null;
+        var dayTom = (ymOf(tomorrow) === ymOf(today) ? mToday : mNext);
+        dayTom = dayTom && dayTom.days ? dayTom.days[tmKey] : null;
+
+        var mTom = ymOf(tomorrow) === ymOf(today) ? mToday : mNext;
+        var tCard = dayCard(today, "النهاردة", dayToday, {
+          missingMonth: !mToday,
+          placeholder: !!(mToday && mToday.placeholder)
+        });
+        todayHost.parentNode.replaceChild(tCard, todayHost);
+        tCard.id = "todayCard";
+
+        var tmCard = dayCard(tomorrow, "بكرة", dayTom, {
+          lunchOnly: true,
+          lunchHint: "الوجبة الساخنة",
+          missingMonth: !mTom,
+          placeholder: !!(mTom && mTom.placeholder)
+        });
+        tomorrowHost.parentNode.replaceChild(tmCard, tomorrowHost);
+        tmCard.id = "tomorrowCard";
+
+        banner(mToday, today);
+        renderMonth(mToday, tKey);
+      });
+    });
+  }
+
+  // install prompt
+  var deferred = null;
+  var bar = document.getElementById("installbar");
+  var btn = document.getElementById("installbtn");
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferred = e;
+    bar.hidden = false;
+  });
+  btn.addEventListener("click", function () {
+    if (!deferred) return;
+    deferred.prompt();
+    deferred = null;
+    bar.hidden = true;
+  });
+  window.addEventListener("appinstalled", function () { bar.hidden = true; });
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
+
+  render();
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) render();
+  });
+})();
+</script>
+</body>
+</html>
