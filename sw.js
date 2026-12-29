@@ -1,9 +1,10 @@
 /* منيو المطعم — الشبكة أولًا، والكاش للعمل أوفلاين */
-var CACHE = "work-menu-v5";
+var CACHE = "work-menu-v6";
 var SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
+  "./favicon.png",
   "./icon-192.png",
   "./icon-512.png",
   "./icon-maskable-512.png",
